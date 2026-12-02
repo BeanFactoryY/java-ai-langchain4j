@@ -33,7 +33,7 @@ public class LLMTest {
 //                .baseUrl("http://langchain4j.dev/demo/openai/v1")
                 //用自己的 OpenAI API key
                 .baseUrl("https://token-plan-cn.xiaomimimo.com/v1")
-                .apiKey("tp-cr09z5vmckbl3qcpojy578ay76yq7i85w9a5sxq3sgr2hid1") //设置模型apiKey
+                .apiKey(System.getenv("MIMO_API_KEY")) //设置模型apiKey
 //                .modelName("gpt-4o-mini") //设置模型名称
                 .modelName("mimo-v2.6-pro")
                 .build();
