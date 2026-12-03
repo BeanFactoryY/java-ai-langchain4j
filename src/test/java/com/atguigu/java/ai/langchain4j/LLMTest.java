@@ -1,5 +1,6 @@
 package com.atguigu.java.ai.langchain4j;
 
+import dev.langchain4j.community.model.dashscope.QwenChatModel;
 import dev.langchain4j.model.ollama.OllamaChatModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
 import org.junit.jupiter.api.Test;
@@ -21,8 +22,17 @@ public class LLMTest {
     @Autowired
     private OpenAiChatModel openAiChatModel;
 
+    /**
+     * ollama本地大模型
+     */
     @Autowired
     private OllamaChatModel ollamaChatModel;
+
+    /**
+     * 通义千问大模型
+     */
+    @Autowired
+    private QwenChatModel qwenChatModel;
 
     /**
      * gpt-4o-mini语言模型接入测试
@@ -59,6 +69,53 @@ public class LLMTest {
     public void testOllama() {
         //向模型提问
         String answer = ollamaChatModel.chat("你是谁？");
+        //输出结果
+        System.out.println(answer);
+    }
+
+    /**
+     * 百炼平台调用通义千问qwen4-max
+     * 注意：qwen4系列、deepseek等模型只在OpenAI兼容模式端点提供服务，
+     * QwenChatModel走原生接口调不了（报url error），所以用OpenAiChatModel对接compatible-mode
+     */
+    @Test
+    public void testDashScopeQwen() {
+        OpenAiChatModel model = OpenAiChatModel.builder()
+                .baseUrl("https://dashscope.aliyuncs.com/compatible-mode/v1")
+                .apiKey(System.getenv("DASH_SCOPE_API_KEY"))
+                .modelName("qwen4-max")
+                .build();
+        //向模型提问
+        String answer = model.chat("你好");
+        //输出结果
+        System.out.println(answer);
+    }
+
+    /**
+     * 百炼平台调用DeepSeek（第三方模型同样只支持兼容模式）
+     */
+    @Test
+    public void testDashScopeDeepSeek() {
+        OpenAiChatModel model = OpenAiChatModel.builder()
+                .baseUrl("https://dashscope.aliyuncs.com/compatible-mode/v1")
+                .apiKey(System.getenv("DASH_SCOPE_API_KEY"))
+                .modelName("deepseek-v4.1-flash")
+                .build();
+        //向模型提问
+        String answer = model.chat("你好");
+        //输出结果
+        System.out.println(answer);
+    }
+
+    /**
+     * 用原生SDK的QwenChatModel调通义千问
+     * 注意：原生接口只支持经典qwen系列（qwen-plus/qwen-max等），
+     * 且当前账号经典模型免费额度已用尽，需在百炼控制台充值或关闭"仅使用免费额度"后才能跑通
+     */
+    @Test
+    public void testDashScopeQwenNative() {
+        //向模型提问
+        String answer = qwenChatModel.chat("你好");
         //输出结果
         System.out.println(answer);
     }
