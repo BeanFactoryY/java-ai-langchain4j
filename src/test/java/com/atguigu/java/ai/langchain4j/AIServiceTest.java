@@ -12,11 +12,20 @@ public class AIServiceTest {
     @Autowired
     private QwenChatModel qwenChatModel;
 
+    @Autowired
+    private Assistant assistant;
+
     @Test
     public void testChat() {
         //创建AIService
         Assistant assistant = AiServices.create(Assistant.class, qwenChatModel);
         //调用service的接口
+        String answer = assistant.chat("Hello");
+        System.out.println(answer);
+    }
+
+    @Test
+    public void testAssistant() {
         String answer = assistant.chat("Hello");
         System.out.println(answer);
     }
