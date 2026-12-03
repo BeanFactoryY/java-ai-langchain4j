@@ -1,5 +1,6 @@
 package com.atguigu.java.ai.langchain4j;
 
+import dev.langchain4j.model.ollama.OllamaChatModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +20,9 @@ public class LLMTest {
      */
     @Autowired
     private OpenAiChatModel openAiChatModel;
+
+    @Autowired
+    private OllamaChatModel ollamaChatModel;
 
     /**
      * gpt-4o-mini语言模型接入测试
@@ -47,6 +51,14 @@ public class LLMTest {
     public void testSpringBoot() {
         //向模型提问
         String answer = openAiChatModel.chat("你好");
+        //输出结果
+        System.out.println(answer);
+    }
+
+    @Test
+    public void testOllama() {
+        //向模型提问
+        String answer = ollamaChatModel.chat("你是谁？");
         //输出结果
         System.out.println(answer);
     }
