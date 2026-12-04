@@ -12,7 +12,7 @@ public class PromptTest {
 
     @Test
     public void testSystemMessage() {
-        String answer = separateChatAssistant.chat(3, "我是谁呢");
+        String answer = separateChatAssistant.chat(4, "今天几号");
         System.out.println(answer);
     }
 }
