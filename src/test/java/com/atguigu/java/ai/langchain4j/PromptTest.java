@@ -42,7 +42,12 @@ public class PromptTest {
 
     @Test
     public void testUserInfo() {
-        String answer = separateChatAssistant.chat3(1, "我是谁，我多大了", "翠花", 18);
+
+        //模拟从数据库中获取用户信息
+        String username = "翠花";
+        int age = 18;
+
+        String answer = separateChatAssistant.chat3(20, "我是谁，我多大了", username, age);
         System.out.println(answer);
     }
 }
