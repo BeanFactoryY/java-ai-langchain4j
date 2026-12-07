@@ -12,9 +12,10 @@ import static dev.langchain4j.service.spring.AiServiceWiringMode.EXPLICIT;
         chatModel = "qwenChatModel",
         chatMemoryProvider = "chatMemoryProviderXiaozhi",
         tools = "appointmentTools",
-        contentRetriever = "contentRetrieverXiaozhi" //配置向量存储
+//        contentRetriever = "contentRetrieverXiaozhi" //配置向量存储
+        contentRetriever = "contentRetrieverXiaozhiPincone" //配置向量存储
 )
 public interface XiaozhiAgent {
-    @SystemMessage(fromResource = "xhaozhi-prompt-template.txt")
+    @SystemMessage(fromResource = "xiaozhi-prompt-template.txt")
     String chat(@MemoryId Long memoryId, @UserMessage String userMessage);
 }

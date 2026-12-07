@@ -1,16 +1,18 @@
 package com.atguigu.java.ai.langchain4j;
 
+import dev.langchain4j.data.document.Document;
+import dev.langchain4j.data.document.loader.FileSystemDocumentLoader;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.output.Response;
-import dev.langchain4j.store.embedding.EmbeddingMatch;
-import dev.langchain4j.store.embedding.EmbeddingSearchRequest;
-import dev.langchain4j.store.embedding.EmbeddingSearchResult;
-import dev.langchain4j.store.embedding.EmbeddingStore;
+import dev.langchain4j.store.embedding.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+
+import java.util.Arrays;
+import java.util.List;
 
 @SpringBootTest
 public class EmbeddingTest {
@@ -70,5 +72,51 @@ public class EmbeddingTest {
         System.out.println(embeddingMatch.score()); // 0.8144288515898701
         //返回文本结果
         System.out.println(embeddingMatch.embedded().text());
+    }
+
+    /**
+     * 诊断：模拟用户「挂号」提问，看向量库实际召回了哪些片段、分数多少
+     */
+    @Test
+    public void diagnoseDoctorRetrieval() {
+        String[] queries = {
+                "帮我挂一个最好的神经内科医生的号",
+                "陶翠花 女 身份证号110101199001011234 预约神经内科 明天 下午"
+        };
+        for (String query : queries) {
+            System.out.println("========== 查询: " + query + " ==========");
+            Embedding queryEmbedding = embeddingModel.embed(query).content();
+            EmbeddingSearchRequest searchRequest = EmbeddingSearchRequest.builder()
+                    .queryEmbedding(queryEmbedding)
+                    .maxResults(5)
+                    .minScore(0.6)
+                    .build();
+            EmbeddingSearchResult<TextSegment> searchResult = embeddingStore.search(searchRequest);
+            if (searchResult.matches().isEmpty()) {
+                System.out.println(">>> 没有任何召回结果（全部被 minScore=0.6 过滤或库为空）");
+            }
+            for (EmbeddingMatch<TextSegment> match : searchResult.matches()) {
+                System.out.println("---- score=" + match.score());
+                System.out.println(match.embedded().text().substring(0,
+                        Math.min(120, match.embedded().text().length())));
+            }
+        }
+    }
+
+    @Test
+    public void testUploadKnowledgeLibrary() {
+        //使用FileSystemDocumentLoader读取指定目录下的知识库文档
+        //并使用默认的文档解析器对文档进行解析
+        Document document1 = FileSystemDocumentLoader.loadDocument("src/main/resources/knowledge/医院信息.md");
+        Document document2 = FileSystemDocumentLoader.loadDocument("src/main/resources/knowledge/科室信息.md");
+        Document document3 = FileSystemDocumentLoader.loadDocument("src/main/resources/knowledge/神经内科.md");
+        List<Document> documents = Arrays.asList(document1, document2, document3);
+        //文本向量化并存入向量数据库：将每个片段进行向量化，得到一个嵌入向量
+        EmbeddingStoreIngestor
+                .builder()
+                .embeddingStore(embeddingStore)
+                .embeddingModel(embeddingModel)
+                .build()
+                .ingest(documents);
     }
 }
